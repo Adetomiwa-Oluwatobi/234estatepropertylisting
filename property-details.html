@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Property Details – 234estate</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.page-loading,.page-error{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;gap:14px;padding:40px}
+.page-loading{color:var(--gray-lt);font-size:14px}
+.page-error h2{font-family:'DM Serif Display',serif;font-size:24px;color:var(--dark)}
+.page-error p{color:var(--gray);font-size:14px;max-width:380px}
+.page-error a{color:var(--orange);font-weight:600;text-decoration:none;font-size:14px}
+#detailContent{display:none}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --orange:#E07B39;
+  --orange-lt:#F5924A;
+  --orange-bg:#FEF3EB;
+  --dark:#1A1A2E;
+  --text:#2D2D2D;
+  --gray:#6B7280;
+  --gray-lt:#9CA3AF;
+  --border:#E5E7EB;
+  --bg:#F7F7F7;
+  --white:#FFFFFF;
+  --green:#1A6B45;
+  --card-shadow:0 2px 16px rgba(0,0,0,0.07);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--white);color:var(--text);font-size:15px}
+
+/* NAV */
+nav{
+  background:var(--white);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 80px;height:64px;position:sticky;top:0;z-index:100;
+}
+.logo{font-family:'DM Serif Display',serif;font-size:22px;color:var(--dark);letter-spacing:-.3px}
+.logo span{color:var(--orange)}
+nav ul{list-style:none;display:flex;gap:28px}
+nav ul a{text-decoration:none;color:var(--text);font-size:14px;font-weight:400;transition:color .2s}
+nav ul a:hover{color:var(--orange)}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-phone{font-size:13px;color:var(--gray);font-weight:500}
+.nav-icon{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px}
+.nav-cta{background:var(--orange);color:#fff;padding:9px 20px;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none;transition:background .2s}
+.nav-cta:hover{background:var(--orange-lt)}
+
+/* PAGE HERO BANNER */
+.page-banner{
+  height:280px;position:relative;overflow:hidden;
+  background:url('https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1600&q=80') center/cover no-repeat;
+}
+.page-banner-overlay{position:absolute;inset:0;background:rgba(20,20,35,0.58)}
+.page-banner-content{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.page-banner-content h1{font-family:'DM Serif Display',serif;font-size:40px;color:#fff;margin-bottom:10px}
+.breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.65)}
+.breadcrumb a{color:rgba(255,255,255,.65);text-decoration:none}
+.breadcrumb a:hover{color:var(--orange)}
+.breadcrumb span{color:var(--orange)}
+
+/* MAIN LAYOUT */
+.detail-page{padding:48px 80px 80px;max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 360px;gap:40px;align-items:start}
+
+/* GALLERY */
+.gallery{display:grid;grid-template-columns:130px 1fr;gap:12px;margin-bottom:32px}
+.thumb-col{display:flex;flex-direction:column;gap:10px}
+.thumb{height:90px;border-radius:8px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:border-color .2s}
+.thumb:hover,.thumb.active{border-color:var(--orange)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb-more{position:relative;height:90px;border-radius:8px;overflow:hidden;cursor:pointer}
+.thumb-more img{width:100%;height:100%;object-fit:cover;filter:brightness(.5)}
+.thumb-more-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700}
+.main-photo{border-radius:12px;overflow:hidden;position:relative;height:420px}
+.main-photo img{width:100%;height:100%;object-fit:cover}
+.play-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:22px;transition:background .2s;border:none}
+.play-btn:hover{background:#fff}
+
+/* PROPERTY INFO */
+.prop-info-bar{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:20px}
+.prop-title-block{}
+.prop-category-tag{display:inline-flex;align-items:center;gap:6px;background:var(--orange-bg);color:var(--orange);font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px}
+.prop-title{font-family:'DM Serif Display',serif;font-size:30px;color:var(--dark);margin-bottom:6px}
+.prop-addr-row{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gray)}
+.rating-block{display:flex;align-items:center;gap:6px;background:var(--bg);padding:8px 16px;border-radius:8px;white-space:nowrap}
+.rating-stars{color:var(--orange);font-size:16px}
+.rating-text{font-size:13px;color:var(--gray)}
+
+.price-strip{display:flex;align-items:center;gap:24px;padding:18px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:28px;flex-wrap:wrap}
+.price-main{font-family:'DM Serif Display',serif;font-size:32px;color:var(--orange)}
+.price-per{font-size:13px;color:var(--gray-lt);margin-top:2px}
+.price-tags{display:flex;gap:8px;flex-wrap:wrap}
+.ptag{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;text-transform:uppercase;letter-spacing:.3px}
+.ptag-sale{background:#1A6B45;color:#fff}
+.ptag-featured{background:rgba(26,26,46,.08);color:var(--dark)}
+.ptag-verified{background:#EFF6FF;color:#1D4ED8;display:flex;align-items:center;gap:4px}
+
+/* SPECS ROW */
+.specs-row{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:28px}
+.spec-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray);font-weight:500}
+.spec-icon{font-size:18px}
+.share-btn{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gray);cursor:pointer;font-weight:500;border:1.5px solid var(--border);padding:8px 16px;border-radius:8px;transition:all .2s;background:none}
+.share-btn:hover{border-color:var(--orange);color:var(--orange)}
+
+/* SECTION HEADINGS */
+.sec-heading{font-family:'DM Serif Display',serif;font-size:22px;color:var(--dark);margin-bottom:12px}
+.sec-body{font-size:14px;color:var(--gray);line-height:1.75;margin-bottom:32px}
+
+/* AMENITIES */
+.amenities-section{margin-bottom:36px}
+.amenity-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.amenity-item{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--text);font-weight:500}
+.amenity-icon{font-size:18px}
+
+/* BOOKING RULES */
+.rules-section{margin-bottom:36px}
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:16px}
+.rule-col h4{font-size:14px;font-weight:700;color:var(--dark);margin-bottom:12px}
+.rule-item{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--gray);margin-bottom:8px;line-height:1.5}
+.rule-check{width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;margin-top:1px}
+
+/* MAP */
+.map-section{margin-bottom:36px}
+.map-embed{border-radius:12px;overflow:hidden;height:240px;background:var(--bg);margin-top:16px;position:relative}
+.map-embed iframe{width:100%;height:100%;border:none}
+.map-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--gray);font-size:14px;background:linear-gradient(135deg,#E5E7EB 0%,#F3F4F6 100%)}
+.map-placeholder-icon{font-size:40px}
+.map-embed {
+  width: 100%;
+  height: 350px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+/* SIMILAR PROPERTIES */
+.similar-section{padding:56px 80px;background:var(--bg);border-top:1px solid var(--border)}
+.similar-section .section-header-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px;max-width:1280px;margin-left:auto;margin-right:auto}
+.similar-section h2{font-family:'DM Serif Display',serif;font-size:26px;color:var(--dark)}
+.similar-section p{font-size:13px;color:var(--gray-lt);margin-top:4px}
+.view-all{font-size:13px;font-weight:600;color:var(--orange);text-decoration:none}
+.sim-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1280px;margin:0 auto}
+.prop-card{background:var(--white);border-radius:12px;overflow:hidden;box-shadow:var(--card-shadow);transition:transform .25s,box-shadow .25s;cursor:pointer}
+.prop-card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,0.12)}
+.card-img{position:relative;height:200px;overflow:hidden}
+.card-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.prop-card:hover .card-img img{transform:scale(1.04)}
+.tag{position:absolute;top:12px;left:12px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:5px;letter-spacing:.3px;text-transform:uppercase}
+.tag-sale{background:#1A6B45;color:#fff}
+.tag-rent{background:var(--orange);color:#fff}
+.tag-land{background:#92400E;color:#fff}
+.verified{position:absolute;bottom:12px;right:12px;background:rgba(255,255,255,.95);color:var(--green);font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;display:flex;align-items:center;gap:3px}
+.card-body{padding:16px}
+.prop-name{font-weight:700;font-size:15px;color:var(--dark);margin-bottom:5px}
+.prop-addr{font-size:12px;color:var(--gray);display:flex;align-items:center;gap:4px;margin-bottom:12px}
+.prop-meta{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:12px}
+.meta-item{font-size:12px;color:var(--gray);display:flex;align-items:center;gap:4px}
+.card-foot{display:flex;align-items:center;justify-content:space-between}
+.prop-price{font-family:'DM Serif Display',serif;font-size:20px;color:var(--orange)}
+.price-lbl{font-size:11px;color:var(--gray-lt);font-family:'DM Sans',sans-serif}
+.detail-btn{background:var(--orange-bg);color:var(--orange);border:none;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.detail-btn:hover{background:var(--orange);color:#fff}
+
+/* BOOKING SIDEBAR */
+.sidebar{position:sticky;top:80px}
+.booking-box{background:var(--white);border-radius:16px;box-shadow:0 4px 32px rgba(0,0,0,0.1);padding:28px;border:1px solid var(--border)}
+.booking-box h3{font-family:'DM Serif Display',serif;font-size:20px;color:var(--dark);margin-bottom:22px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--dark);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.form-group input,.form-group select{
+  width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;
+  padding:11px 14px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;
+  outline:none;transition:border-color .2s;
+}
+.form-group input:focus,.form-group select:focus{border-color:var(--orange)}
+.form-group input::placeholder{color:var(--gray-lt)}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.book-btn{width:100%;background:var(--orange);color:#fff;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Serif Display',serif;letter-spacing:.3px;margin-top:8px;transition:background .2s}
+.book-btn:hover{background:var(--orange-lt)}
+.sidebar-divider{border:none;border-top:1px solid var(--border);margin:22px 0}
+.agent-card{display:flex;align-items:center;gap:14px}
+.agent-avatar{width:52px;height:52px;border-radius:50%;background:var(--orange-bg);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--orange);flex-shrink:0;overflow:hidden}
+.agent-avatar img{width:100%;height:100%;object-fit:cover}
+.agent-info{}
+.agent-name{font-weight:700;font-size:14px;color:var(--dark)}
+.agent-role{font-size:12px;color:var(--gray-lt);margin-bottom:6px}
+.agent-btns{display:flex;gap:8px;margin-top:10px}
+.agent-btn{flex:1;padding:9px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:center;transition:all .2s;text-decoration:none;display:block}
+.agent-call{background:var(--orange-bg);color:var(--orange);border:1.5px solid var(--orange-bg)}
+.agent-call:hover{background:var(--orange);color:#fff}
+.agent-whatsapp{background:#E8F5E9;color:#1A6B45;border:1.5px solid #E8F5E9}
+.agent-whatsapp:hover{background:#1A6B45;color:#fff}
+
+/* SHARE STICKY ROW */
+.share-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 0 28px;border-bottom:1px solid var(--border);margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.share-bar-label{font-size:13px;color:var(--gray);font-weight:500}
+.share-icons{display:flex;gap:8px}
+.share-icon{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;transition:all .2s}
+.share-icon:hover{border-color:var(--orange);background:var(--orange-bg)}
+.wishlist-btn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gray);cursor:pointer;border:1.5px solid var(--border);padding:8px 14px;border-radius:8px;transition:all .2s;background:none;font-family:'DM Sans',sans-serif;font-weight:500}
+.wishlist-btn:hover{border-color:#E53E3E;color:#E53E3E}
+
+/* FOOTER */
+footer{background:#1E1E2E;color:rgba(255,255,255,.65);padding:56px 80px 28px}
+.footer-top{display:grid;grid-template-columns:2.5fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px}
+.f-brand p{font-size:13px;margin-top:12px;line-height:1.7;max-width:260px}
+.f-col h4{color:#fff;font-size:13px;font-weight:700;margin-bottom:16px;letter-spacing:.3px;text-transform:uppercase}
+.f-col ul{list-style:none}
+.f-col li{margin-bottom:10px}
+.f-col a{color:rgba(255,255,255,.55);text-decoration:none;font-size:13px;transition:color .2s}
+.f-col a:hover{color:var(--orange)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:24px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+
+/* WHATSAPP FAB */
+.wa-fab{position:fixed;bottom:28px;right:28px;z-index:999;background:#25D366;color:#fff;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none;box-shadow:0 4px 20px rgba(37,211,102,.4);transition:transform .2s}
+.wa-fab:hover{transform:scale(1.1)}
+
+/* VIDEO MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:#000;border-radius:12px;overflow:hidden;width:90%;max-width:860px;position:relative;aspect-ratio:16/9}
+.modal-close{position:absolute;top:12px;right:16px;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:22px;cursor:pointer;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .2s;z-index:2}
+.modal-close:hover{background:rgba(255,255,255,.3)}
+.modal-video-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:rgba(255,255,255,.6);font-size:14px}
+.modal-play{font-size:64px}
+
+/* IMAGE ZOOM MODAL */
+.zoom-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:600;align-items:center;justify-content:center}
+.zoom-overlay.open{display:flex}
+.zoom-img{max-width:92vw;max-height:90vh;border-radius:8px;object-fit:contain}
+.zoom-close{position:absolute;top:20px;right:24px;background:rgba(255,255,255,.12);border:none;color:#fff;font-size:22px;cursor:pointer;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.zoom-close:hover{background:rgba(255,255,255,.25)}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+  nav,footer{padding-left:24px;padding-right:24px}
+  .detail-page{padding:32px 24px 60px;grid-template-columns:1fr}
+  .sidebar{position:static}
+  .similar-section{padding:40px 24px}
+  .footer-top{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  nav ul{display:none}
+  .page-banner-content h1{font-size:28px}
+  .gallery{grid-template-columns:1fr}
+  .thumb-col{flex-direction:row}
+  .amenity-grid{grid-template-columns:1fr 1fr}
+  .rules-grid{grid-template-columns:1fr}
+  .sim-grid{grid-template-columns:1fr}
+  .footer-top{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">234<span>estate</span></div>
+  <ul>
+    <li><a href="#">Home ▾</a></li>
+    <li><a href="#">Properties ▾</a></li>
+    <li><a href="#">Estates ▾</a></li>
+    <li><a href="#">Blog ▾</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <span class="nav-phone">📞 0800-234-1111</span>
+    <div class="nav-icon">👤</div>
+    <a href="#" class="nav-cta">Add Property</a>
+  </div>
+</nav>
+
+<!-- PAGE BANNER -->
+<div class="page-banner">
+  <div class="page-banner-overlay"></div>
+  <div class="page-banner-content">
+    <h1>Property Details</h1>
+    <div class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <a href="index.html">Properties</a>
+      <span>›</span>
+      <span style="color:#fff" id="breadcrumbTitle">Loading…</span>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING STATE -->
+<div class="page-loading" id="pageLoading">Loading property details…</div>
+
+<!-- ERROR STATE -->
+<div class="page-error" id="pageError" style="display:none">
+  <h2>We couldn't find that property</h2>
+  <p>It may have been removed or the link is incorrect. Browse our other listings instead.</p>
+  <a href="index.html">← Back to all properties</a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div style="padding:0 80px;max-width:1440px;margin:0 auto" id="detailContent">
+<div class="detail-page" style="padding:48px 0 80px">
+
+  <!-- LEFT COLUMN -->
+  <div>
+
+    <!-- GALLERY -->
+    <div class="gallery">
+      <div class="thumb-col" id="thumbCol"></div>
+      <div class="main-photo" id="mainPhotoWrap" onclick="openZoom()">
+        <img id="mainPhoto" src="" alt="Main property photo"/>
+        <button class="play-btn" id="playBtn" onclick="event.stopPropagation();openVideo()" style="display:none">▶</button>
+      </div>
+    </div>
+
+    <!-- SHARE / WISHLIST BAR -->
+    <div class="share-bar">
+      <span class="share-bar-label">Share this property:</span>
+      <div class="share-icons">
+        <div class="share-icon">🐦</div>
+        <div class="share-icon">📘</div>
+        <div class="share-icon">💼</div>
+        <div class="share-icon">🔗</div>
+      </div>
+      <button class="wishlist-btn">🤍 Save to Wishlist</button>
+    </div>
+
+    <!-- PROPERTY INFO BAR -->
+    <div class="prop-info-bar">
+      <div class="prop-title-block">
+        <div class="prop-category-tag" id="categoryTag">🏠 For Sale</div>
+        <h1 class="prop-title" id="propTitle">Loading…</h1>
+        <div class="prop-addr-row" id="propAddr">📍</div>
+      </div>
+      <div class="rating-block" id="ratingBlock">
+        <span class="rating-stars">★</span>
+        <span style="font-weight:700;font-size:15px;color:var(--dark)" id="ratingValue">–</span>
+        <span class="rating-text" id="ratingCount">(0 Reviews)</span>
+      </div>
+    </div>
+
+    <!-- PRICE STRIP -->
+    <div class="price-strip">
+      <div>
+        <div class="price-main" id="priceMain">₦0</div>
+        <div class="price-per" id="priceSub"></div>
+      </div>
+      <div class="price-tags" id="priceTags"></div>
+    </div>
+
+    <!-- SPECS ROW -->
+    <div class="specs-row" id="specsRow">
+      <button class="share-btn">↗ Share</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <h2 class="sec-heading">Overview</h2>
+    <p class="sec-body" id="overviewText"></p>
+
+    <!-- AMENITIES -->
+    <div class="amenities-section">
+      <h2 class="sec-heading">Property Amenities</h2>
+      <p style="font-size:14px;color:var(--gray);line-height:1.7;margin-bottom:4px">Everything you need for comfortable living.</p>
+      <div class="amenity-grid" id="amenityGrid"></div>
+    </div>
+
+    <!-- DOCUMENTATION / RULES -->
+    <div class="rules-section">
+      <h2 class="sec-heading">Documentation &amp; Terms</h2>
+      <div class="rules-grid">
+        <div class="rule-col">
+          <h4>📄 Available Documents</h4>
+          <div id="documentsList"></div>
+        </div>
+        <div class="rule-col">
+          <h4>🤝 Transaction Terms</h4>
+          <div id="termsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAP -->
+    <div class="map-section">
+      <h2 class="sec-heading">Location</h2>
+      <p style="font-size:14px;color:var(--gray);margin-bottom:0" id="mapLocationText"></p>
+    
+      <div class="map-embed">
+        <img
+          src="https://i.ibb.co/B8K6xbt/Screenshot-2026-06-18-111648.png"
+          alt="Location Map"
+          style="
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+            display: block;
+          "
+        />
+      </div>
+    </div>
+
+  </div><!-- END LEFT -->
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="booking-box">
+      <h3>Book an Inspection</h3>
+
+      <form id="bookingForm">
+      <div class="form-group">
+        <label>Your Full Name</label>
+        <input type="text" id="bookName" placeholder="e.g. Emeka Okafor" required/>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" id="bookPhone" placeholder="e.g. 0812 345 6789" required/>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Preferred Date</label>
+          <input type="date" id="bookDate"/>
+        </div>
+        <div class="form-group">
+          <label>Preferred Time</label>
+          <input type="time" id="bookTime"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Buyer Type</label>
+        <select id="bookBuyerType">
+          <option value="">Select</option>
+          <option>Personal Use</option>
+          <option>Investment</option>
+          <option>Corporate</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Payment Plan</label>
+        <select id="bookPaymentPlan">
+          <option value="">Select</option>
+          <option>Full Payment (Cash)</option>
+          <option>Mortgage / Bank Loan</option>
+          <option>Instalment Plan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Message (Optional)</label>
+        <input type="text" id="bookMessage" placeholder="Any questions for the agent…"/>
+      </div>
+
+      <button type="submit" class="book-btn" id="bookSubmitBtn">Book Inspection Now</button>
+      </form>
+
+      <hr class="sidebar-divider"/>
+
+      <div class="agent-card">
+        <div class="agent-avatar">
+          <img id="agentAvatar" src="https://randomuser.me/api/portraits/men/32.jpg" alt="Agent"/>
+        </div>
+        <div class="agent-info">
+          <div class="agent-name" id="agentName">—</div>
+          <div class="agent-role">Verified Agent · 234estate</div>
+          <div style="font-size:11px;color:var(--orange);font-weight:600" id="agentStats">★★★★★</div>
+        </div>
+      </div>
+      <div class="agent-btns">
+        <a href="tel:" id="agentCallBtn" class="agent-btn agent-call">📞 Call Agent</a>
+        <a href="#" target="_blank" id="agentWhatsappBtn" class="agent-btn agent-whatsapp">💬 WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- END MAIN WRAPPER -->
+
+<!-- SIMILAR PROPERTIES -->
+<section class="similar-section">
+  <div class="section-header-row">
+    <div>
+      <h2>Similar Properties</h2>
+      <p>Other listings you might be interested in across Lagos.</p>
+    </div>
+    <a href="#" class="view-all">View All →</a>
+  </div>
+  <div class="sim-grid">
+    <div class="prop-card">
+      <div class="card-img">
+        <img src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=600&q=80" alt="Property"/>
+        <span class="tag tag-sale">For Sale</span>
+        <span class="verified">✔ Verified</span>
+      </div>
+      <div class="card-body">
+        <div class="prop-name">5-Bed Terraced House, Victoria Island</div>
+        <div class="prop-addr">📍 Adeola Odeku St, Victoria Island, Lagos</div>
+        <div class="prop-meta">
+          <span class="meta-item">🛏 5 Beds</span>
+          <span class="meta-item">🚿 4 Baths</span>
+          <span class="meta-item">📐 3,100 Sqft</span>
+        </div>
+        <div class="card-foot">
+          <div><div class="prop-price">₦210,000,000</div><div class="price-lbl">Asking Price</div></div>
+          <button class="detail-btn">Details</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prop-card">
+      <div class="card-img">
+        <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&q=80" alt="Property"/>
+        <span class="tag tag-rent">For Rent</span>
+        <span class="verified">✔ Verified</span>
+      </div>
+      <div class="card-body">
+        <div class="prop-name">4-Bed Penthouse, Banana Island</div>
+        <div class="prop-addr">📍 Banana Island Road, Ikoyi, Lagos</div>
+        <div class="prop-meta">
+          <span class="meta-item">🛏 4 Beds</span>
+          <span class="meta-item">🚿 4 Baths</span>
+          <span class="meta-item">📐 2,800 Sqft</span>
+        </div>
+        <div class="card-foot">
+          <div><div class="prop-price">₦18,000,000</div><div class="price-lbl">/ year</div></div>
+          <button class="detail-btn">Details</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prop-card">
+      <div class="card-img">
+        <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80" alt="Property"/>
+        <span class="tag tag-land">Land</span>
+        <span class="verified">✔ C of O</span>
+      </div>
+      <div class="card-body">
+        <div class="prop-name">600 Sqm Plot, Ibeju-Lekki</div>
+        <div class="prop-addr">📍 Eleko Junction, Ibeju-Lekki, Lagos</div>
+        <div class="prop-meta">
+          <span class="meta-item">📐 600 Sqm</span>
+          <span class="meta-item">📋 C of O</span>
+          <span class="meta-item">🌳 Dry Land</span>
+        </div>
+        <div class="card-foot">
+          <div><div class="prop-price">₦32,000,000</div><div class="price-lbl">Per Plot</div></div>
+          <button class="detail-btn">Details</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="f-brand">
+      <div class="logo" style="color:#fff;font-family:'DM Serif Display',serif;font-size:22px">234<span style="color:var(--orange)">Estate</span></div>
+      <p>Nigeria's most trusted real estate platform. Find, buy, rent, and invest in verified properties across all 36 states.</p>
+
+      <h4>Headquarter</h4>
+      <p>Plot 12, No 7B Unity Boulevard, Off Central Business District, Maitama, Abuja, FCT Nigeria.<br>Tel: +234 906 201 9991</p>
+
+     <h4>Lagos Office</h4>
+      <p>Suite 4, Block 9 Marina Court, Off Broad Street, Lagos Island, Lagos Nigeria.<br>Tel: +234 906 201 9994</p>
+    </div>
+    <div class="f-col">
+      <h4>Properties</h4>
+      <ul>
+        <li><a href="#">Apartments for Rent</a></li>
+        <li><a href="#">Houses for Sale</a></li>
+        <li><a href="#">Land &amp; Plots</a></li>
+        <li><a href="#">Shortlet Apartments</a></li>
+        <li><a href="#">Commercial Spaces</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>Locations</h4>
+      <ul>
+        <li><a href="#">Lagos</a></li>
+        <li><a href="#">Abuja (FCT)</a></li>
+        <li><a href="#">Port Harcourt</a></li>
+        <li><a href="#">Ibadan</a></li>
+        <li><a href="#">Enugu</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Agent Directory</a></li>
+        <li><a href="#">Blog &amp; News</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">LASRERA Info</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 234estate. All rights reserved.</span>
+    <span>Privacy Policy · Terms of Use · LASRERA Registered</span>
+  </div>
+</footer>
+
+<a href="https://wa.me/2340000000000" class="wa-fab">💬</a>
+
+<!-- VIDEO MODAL -->
+<div class="modal-overlay" id="videoModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeVideo()">✕</button>
+    <div class="modal-video-placeholder" id="videoModalContent">
+      <div class="modal-play">▶</div>
+      <span id="videoModalTitle">Property Video Tour</span>
+      <span style="font-size:12px;opacity:.5">Connect your video source (YouTube embed, etc.)</span>
+    </div>
+  </div>
+</div>
+
+<!-- ZOOM MODAL -->
+<div class="zoom-overlay" id="zoomModal">
+  <button class="zoom-close" onclick="closeZoom()">✕</button>
+  <img class="zoom-img" id="zoomImg" src="" alt="Zoomed property image"/>
+</div>
+
+<script src="supabase-config.js"></script>
+<script>
+// ============================================
+// MODALS / GALLERY INTERACTION (unchanged behavior)
+// ============================================
+function switchPhoto(el, src){
+  document.querySelectorAll('.thumb').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('mainPhoto').src = src;
+}
+function openVideo(){
+  document.getElementById('videoModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeVideo(){
+  document.getElementById('videoModal').classList.remove('open');
+  document.body.style.overflow='';
+}
+function openZoom(){
+  const src = document.getElementById('mainPhoto').src;
+  if(!src) return;
+  document.getElementById('zoomImg').src = src;
+  document.getElementById('zoomModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeZoom(){
+  document.getElementById('zoomModal').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('videoModal').addEventListener('click',function(e){if(e.target===this)closeVideo()});
+document.getElementById('zoomModal').addEventListener('click',function(e){if(e.target===this)closeZoom()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeVideo();closeZoom()}});
+
+document.querySelector('.wishlist-btn').addEventListener('click',function(){
+  this.innerHTML = this.innerHTML.includes('🤍') ? '❤️ Saved!' : '🤍 Save to Wishlist';
+});
+
+// ============================================
+// LOAD PROPERTY FROM SUPABASE (by ?id= in URL)
+// ============================================
+const tagLabelMap = { rent: 'For Rent', sale: 'For Sale', land: 'Land', shortlet: 'Shortlet' };
+const ptagClassMap = { rent: 'ptag-rent', sale: 'ptag-sale', land: 'ptag-land', shortlet: 'ptag-shortlet' };
+
+function formatNaira(amount){
+  return '₦' + Number(amount).toLocaleString('en-NG');
+}
+
+function buildGallery(property){
+  const images = (property.gallery_images && property.gallery_images.length)
+    ? property.gallery_images
+    : [property.cover_image].filter(Boolean);
+
+  if(!images.length) return;
+
+  document.getElementById('mainPhoto').src = images[0];
+
+  const thumbCol = document.getElementById('thumbCol');
+  const MAX_THUMBS = 3;
+  let thumbsHtml = '';
+
+  images.slice(0, MAX_THUMBS).forEach((src, i) => {
+    thumbsHtml += `
+      <div class="thumb ${i===0 ? 'active' : ''}" onclick="switchPhoto(this,'${src}')">
+        <img src="${src}" alt="View ${i+1}"/>
+      </div>`;
+  });
+
+  if(images.length > MAX_THUMBS){
+    const extraCount = images.length - MAX_THUMBS;
+    thumbsHtml += `
+      <div class="thumb-more" onclick="openZoom()">
+        <img src="${images[MAX_THUMBS]}" alt="More"/>
+        <div class="thumb-more-label">+${extraCount} Photo${extraCount > 1 ? 's' : ''}</div>
+      </div>`;
+  }
+
+  thumbCol.innerHTML = thumbsHtml;
+
+  if(property.video_url){
+    document.getElementById('playBtn').style.display = 'flex';
+    document.getElementById('videoModalTitle').textContent = `Property Video Tour — ${property.title}`;
+  }
+}
+
+function buildSpecs(property){
+  const specs = [];
+  if(property.bedrooms) specs.push({ icon:'🛏', label:`${property.bedrooms} Bedrooms` });
+  if(property.bathrooms) specs.push({ icon:'🚿', label:`${property.bathrooms} Bathrooms` });
+  if(property.sqft) specs.push({ icon:'📐', label:`${Number(property.sqft).toLocaleString()} Sqft` });
+  if(property.garage) specs.push({ icon:'🚗', label:`${property.garage}-Car Garage` });
+  if(property.max_guests) specs.push({ icon:'👥', label:`Up to ${property.max_guests} Guests` });
+
+  const specsRow = document.getElementById('specsRow');
+  const shareBtn = specsRow.querySelector('.share-btn');
+  specsRow.innerHTML = specs.map(s => `<div class="spec-item"><span class="spec-icon">${s.icon}</span> ${s.label}</div>`).join('');
+  specsRow.appendChild(shareBtn);
+}
+
+function buildAmenities(property){
+  const grid = document.getElementById('amenityGrid');
+  if(!property.amenities || !property.amenities.length){
+    grid.innerHTML = `<p style="font-size:13px;color:var(--gray-lt)">No amenities listed yet.</p>`;
+    return;
+  }
+  grid.innerHTML = property.amenities.map(a =>
+    `<div class="amenity-item"><span class="amenity-icon">✓</span> ${a}</div>`
+  ).join('');
+}
+
+function buildList(containerId, items){
+  const container = document.getElementById(containerId);
+  if(!items || !items.length){
+    container.innerHTML = `<p style="font-size:13px;color:var(--gray-lt)">None listed.</p>`;
+    return;
+  }
+  container.innerHTML = items.map(item =>
+    `<div class="rule-item"><div class="rule-check">✓</div><span>${item}</span></div>`
+  ).join('');
+}
+
+function renderProperty(property){
+  // Title / breadcrumb
+  document.title = `${property.title} – 234estate`;
+  document.getElementById('breadcrumbTitle').textContent = property.title;
+  document.getElementById('propTitle').textContent = property.title;
+  document.getElementById('propAddr').textContent = `📍 ${property.full_location || property.address + ', ' + property.city}`;
+  document.getElementById('categoryTag').textContent = `🏠 ${tagLabelMap[property.listing_type] || property.listing_type} · ${property.category || ''}`;
+
+  // Rating
+  if(property.rating){
+    document.getElementById('ratingValue').textContent = property.rating;
+    document.getElementById('ratingCount').textContent = `(${property.review_count || 0} Reviews)`;
+  } else {
+    document.getElementById('ratingBlock').style.display = 'none';
+  }
+
+  // Price strip
+  document.getElementById('priceMain').textContent = formatNaira(property.price);
+  document.getElementById('priceSub').textContent = property.price_label || (property.negotiable ? 'Negotiable' : '');
+
+  const priceTags = document.getElementById('priceTags');
+  let tagsHtml = `<span class="ptag ${ptagClassMap[property.listing_type] || 'ptag-sale'}" style="background:${property.listing_type === 'sale' ? '#1A6B45' : property.listing_type === 'rent' ? 'var(--orange)' : property.listing_type === 'land' ? '#92400E' : '#7C3AED'};color:#fff">${tagLabelMap[property.listing_type] || property.listing_type}</span>`;
+  if(property.featured) tagsHtml += `<span class="ptag ptag-featured">Featured</span>`;
+  if(property.verified) tagsHtml += `<span class="ptag ptag-verified">✔ ${property.verification_label || 'Verified'}</span>`;
+  priceTags.innerHTML = tagsHtml;
+
+  // Specs, overview, amenities, docs
+  buildSpecs(property);
+  document.getElementById('overviewText').textContent = property.overview || 'No description provided yet.';
+  buildAmenities(property);
+  buildList('documentsList', property.documents);
+  buildList('termsList', property.transaction_terms);
+
+  // Map text
+  document.getElementById('mapLocationText').textContent =
+    `${property.address}, ${property.city}${property.state ? ', ' + property.state : ''}`;
+
+  // Gallery
+  buildGallery(property);
+
+  // Agent
+  document.getElementById('agentName').textContent = property.agent_name || 'Agent unavailable';
+  document.getElementById('agentStats').innerHTML =
+    `★★★★★ &nbsp;${property.agent_rating || '–'} · ${property.agent_deals || 0} deals closed`;
+  if(property.agent_avatar) document.getElementById('agentAvatar').src = property.agent_avatar;
+  if(property.agent_phone) document.getElementById('agentCallBtn').href = `tel:${property.agent_phone}`;
+  if(property.agent_whatsapp) document.getElementById('agentWhatsappBtn').href = `https://wa.me/${property.agent_whatsapp}`;
+
+  // Show content, hide loading
+  document.getElementById('pageLoading').style.display = 'none';
+  document.getElementById('detailContent').style.display = 'block';
+}
+
+function showError(){
+  document.getElementById('pageLoading').style.display = 'none';
+  document.getElementById('pageError').style.display = 'flex';
+}
+
+async function loadPropertyDetails(){
+  const params = new URLSearchParams(window.location.search);
+  const propertyId = params.get('id');
+
+  if(!propertyId){
+    showError();
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('properties')
+    .select('*')
+    .eq('id', propertyId)
+    .eq('is_active', true)
+    .single();
+
+  if(error || !data){
+    console.error('Error loading property:', error);
+    showError();
+    return;
+  }
+
+  renderProperty(data);
+  setupBookingForm(data);
+}
+
+// ============================================
+// BOOKING FORM — saves inspection request to Supabase
+// (requires an "inspection_requests" table — see setup notes)
+// ============================================
+function setupBookingForm(property){
+  const form = document.getElementById('bookingForm');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('bookSubmitBtn');
+    const originalText = btn.textContent;
+    btn.textContent = 'Booking…';
+    btn.disabled = true;
+
+    const payload = {
+      property_id: property.id,
+      property_title: property.title,
+      full_name: document.getElementById('bookName').value,
+      phone: document.getElementById('bookPhone').value,
+      preferred_date: document.getElementById('bookDate').value || null,
+      preferred_time: document.getElementById('bookTime').value || null,
+      buyer_type: document.getElementById('bookBuyerType').value,
+      payment_plan: document.getElementById('bookPaymentPlan').value,
+      message: document.getElementById('bookMessage').value
+    };
+
+    const { error } = await supabaseClient.from('inspection_requests').insert(payload);
+
+    if(error){
+      console.error('Booking error:', error);
+      btn.textContent = 'Something went wrong — try again';
+      btn.disabled = false;
+      return;
+    }
+
+    btn.textContent = '✓ Inspection Booked!';
+    form.reset();
+    setTimeout(() => { btn.textContent = originalText; btn.disabled = false; }, 3000);
+  });
+}
+
+loadPropertyDetails();
+</script>
+</body>
+</html>

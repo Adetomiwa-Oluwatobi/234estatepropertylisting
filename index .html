@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>234Estate  Search Modern Homes</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.cards-loading{grid-column:1/-1;text-align:center;padding:48px;color:var(--gray-lt);font-size:14px}
+.cards-empty{grid-column:1/-1;text-align:center;padding:48px;color:var(--gray-lt);font-size:14px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --orange:#E07B39;
+  --orange-lt:#F5924A;
+  --orange-bg:#FEF3EB;
+  --dark:#1A1A2E;
+  --text:#2D2D2D;
+  --gray:#6B7280;
+  --gray-lt:#9CA3AF;
+  --border:#E5E7EB;
+  --bg:#F7F7F7;
+  --white:#FFFFFF;
+  --card-shadow:0 2px 16px rgba(0,0,0,0.07);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--white);color:var(--text);font-size:15px}
+
+/* NAV */
+nav{
+  background:var(--white);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 80px;height:64px;position:sticky;top:0;z-index:100;
+}
+.logo{font-family:'DM Serif Display',serif;font-size:22px;color:var(--dark);letter-spacing:-.3px}
+.logo span{color:var(--orange)}
+nav ul{list-style:none;display:flex;gap:28px}
+nav ul a{text-decoration:none;color:var(--text);font-size:14px;font-weight:400;transition:color .2s}
+nav ul a:hover{color:var(--orange)}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-phone{font-size:13px;color:var(--gray);font-weight:500}
+.nav-icon{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px}
+.nav-cta{background:var(--orange);color:#fff;padding:9px 20px;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none;transition:background .2s}
+.nav-cta:hover{background:var(--orange-lt)}
+
+/* HERO */
+.hero{
+  height:520px;position:relative;overflow:hidden;
+  background:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1600&q=80') center/cover no-repeat;
+}
+.hero-overlay{position:absolute;inset:0;background:rgba(20,20,35,0.52)}
+.hero-content{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px}
+.hero h1{font-family:'DM Serif Display',serif;font-size:52px;color:#fff;line-height:1.15;margin-bottom:12px}
+.hero p{color:rgba(255,255,255,.75);font-size:15px;margin-bottom:32px}
+
+/* SEARCH BAR */
+.search-bar{
+  background:#fff;border-radius:10px;display:flex;align-items:center;
+  padding:6px 6px 6px 16px;gap:0;width:100%;max-width:660px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.18);
+}
+.s-select{
+  border:none;outline:none;font-family:'DM Sans',sans-serif;
+  font-size:14px;font-weight:600;color:var(--text);cursor:pointer;
+  background:transparent;padding:8px 12px 8px 0;border-right:1px solid var(--border);
+  margin-right:14px;appearance:none;
+}
+.s-input{flex:1;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:transparent}
+.s-input::placeholder{color:var(--gray-lt)}
+.s-btn{background:var(--orange);color:#fff;border:none;padding:11px 24px;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .2s;white-space:nowrap}
+.s-btn:hover{background:var(--orange-lt)}
+.s-btn svg{width:16px;height:16px}
+
+/* QUICK TAGS */
+.hero-tags{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+.hero-tag{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:12px;padding:5px 14px;border-radius:20px;cursor:pointer;transition:background .2s;backdrop-filter:blur(4px)}
+.hero-tag:hover{background:rgba(255,255,255,.3)}
+
+/* CATEGORIES */
+.categories{padding:64px 80px;background:var(--white)}
+.section-label{font-size:13px;color:var(--gray);text-align:center;margin-bottom:6px}
+.section-title{font-family:'DM Serif Display',serif;font-size:32px;text-align:center;color:var(--dark);margin-bottom:6px}
+.section-sub{font-size:14px;color:var(--gray-lt);text-align:center;margin-bottom:40px}
+.cat-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.cat-item{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:20px 24px;border-radius:10px;border:1.5px solid var(--border);
+  cursor:pointer;transition:all .2s;min-width:110px;background:var(--white);
+}
+.cat-item:hover,.cat-item.active{border-color:var(--orange);background:var(--orange-bg)}
+.cat-item:hover .cat-icon-wrap,.cat-item.active .cat-icon-wrap{background:var(--orange);color:#fff}
+.cat-icon-wrap{width:48px;height:48px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;transition:all .2s}
+.cat-name{font-size:13px;font-weight:600;color:var(--dark)}
+.cat-count{font-size:11px;color:var(--gray-lt)}
+
+.cat-icon-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+}
+
+/* LISTINGS */
+.listings{padding:64px 80px;background:var(--bg)}
+.section-header-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:36px;flex-wrap:wrap;gap:16px}
+.section-header-row h2{font-family:'DM Serif Display',serif;font-size:30px;color:var(--dark)}
+.section-header-row p{font-size:13px;color:var(--gray-lt);margin-top:4px}
+.view-all{font-size:13px;font-weight:600;color:var(--orange);text-decoration:none}
+.filter-row{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap}
+.f-btn{padding:8px 20px;border-radius:20px;border:1.5px solid var(--border);background:var(--white);font-size:13px;font-weight:500;cursor:pointer;color:var(--gray);transition:all .2s;font-family:'DM Sans',sans-serif}
+.f-btn.active{background:var(--orange);color:#fff;border-color:var(--orange)}
+.f-btn:hover:not(.active){border-color:var(--orange);color:var(--orange)}
+
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.prop-card{background:var(--white);border-radius:12px;overflow:hidden;box-shadow:var(--card-shadow);transition:transform .25s,box-shadow .25s;cursor:pointer}
+.prop-card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,0.12)}
+.card-img{position:relative;height:200px;overflow:hidden}
+.card-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.prop-card:hover .card-img img{transform:scale(1.04)}
+.tag{position:absolute;top:12px;left:12px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:5px;letter-spacing:.3px;text-transform:uppercase}
+.tag-rent{background:var(--orange);color:#fff}
+.tag-sale{background:#1A6B45;color:#fff}
+.tag-shortlet{background:#7C3AED;color:#fff}
+.tag-land{background:#92400E;color:#fff}
+.tag-featured{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.92);color:var(--dark);font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px}
+.verified{position:absolute;bottom:12px;right:12px;background:rgba(255,255,255,.95);color:#1A6B45;font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;display:flex;align-items:center;gap:3px}
+.card-body{padding:16px}
+.prop-name{font-weight:700;font-size:15px;color:var(--dark);margin-bottom:5px}
+.prop-addr{font-size:12px;color:var(--gray);display:flex;align-items:center;gap:4px;margin-bottom:12px}
+.prop-meta{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:12px}
+.meta-item{font-size:12px;color:var(--gray);display:flex;align-items:center;gap:4px}
+.card-foot{display:flex;align-items:center;justify-content:space-between}
+.prop-price{font-family:'DM Serif Display',serif;font-size:20px;color:var(--orange)}
+.price-per{font-size:11px;color:var(--gray-lt);font-family:'DM Sans',sans-serif}
+.compare-btn{font-size:12px;color:var(--gray);display:flex;align-items:center;gap:4px;cursor:pointer;font-weight:500}
+.detail-btn{background:var(--orange-bg);color:var(--orange);border:none;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.detail-btn:hover{background:var(--orange);color:#fff}
+
+/* HELP SECTION */
+.help{padding:64px 80px;background:var(--white)}
+.help-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.help-left h2{font-family:'DM Serif Display',serif;font-size:32px;color:var(--dark);margin-bottom:14px}
+.help-left p{font-size:14px;color:var(--gray);line-height:1.7;margin-bottom:28px}
+.help-tabs{display:flex;gap:0;background:var(--bg);border-radius:8px;padding:4px;width:fit-content;margin-bottom:28px}
+.help-tab{padding:9px 24px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;color:var(--gray);background:transparent;transition:all .2s}
+.help-tab.active{background:var(--orange);color:#fff}
+.help-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.help-card{background:var(--bg);border-radius:10px;padding:20px;text-align:center}
+.help-card-icon{font-size:28px;margin-bottom:10px}
+.help-card h4{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:6px}
+.help-card p{font-size:12px;color:var(--gray);line-height:1.5}
+.help-img{border-radius:16px;overflow:hidden;height:400px}
+.help-img img{width:100%;height:100%;object-fit:cover}
+
+/* ESTATES */
+.estates{padding:64px 80px;background:var(--bg)}
+.estates-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.estate-card{background:var(--white);border-radius:12px;overflow:hidden;box-shadow:var(--card-shadow);transition:transform .25s}
+.estate-card:hover{transform:translateY(-4px)}
+.estate-img{height:180px;overflow:hidden;position:relative}
+.estate-img img{width:100%;height:100%;object-fit:cover}
+.estate-status{position:absolute;bottom:12px;left:12px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:5px;text-transform:uppercase;letter-spacing:.3px}
+.s-ready{background:#1A6B45;color:#fff}
+.s-offplan{background:var(--orange);color:#fff}
+.s-selling{background:#DC2626;color:#fff}
+.estate-body{padding:16px}
+.estate-name{font-family:'DM Serif Display',serif;font-size:18px;color:var(--dark);margin-bottom:3px}
+.estate-dev{font-size:12px;color:var(--gray-lt);margin-bottom:12px}
+.amenity-list{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.am{background:var(--bg);color:var(--text);font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500}
+.estate-foot{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--border)}
+.estate-units{font-size:12px;color:var(--gray)}
+.estate-price{font-weight:700;color:var(--orange);font-size:14px}
+
+/* NEIGHBORHOODS */
+.neighborhoods{padding:64px 80px;background:var(--white)}
+.neigh-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.neigh-card{border-radius:12px;overflow:hidden;position:relative;height:160px;cursor:pointer}
+.neigh-card img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.neigh-card:hover img{transform:scale(1.06)}
+.neigh-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6),transparent);display:flex;flex-direction:column;justify-content:flex-end;padding:14px}
+.neigh-name{color:#fff;font-weight:700;font-size:15px}
+.neigh-count{color:rgba(255,255,255,.75);font-size:12px}
+
+/* LOAN BANNER */
+.loan-banner{
+  background:linear-gradient(135deg,var(--dark) 0%,#2D2D4E 100%);
+  padding:64px 80px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;
+}
+.loan-left h2{font-family:'DM Serif Display',serif;font-size:32px;color:#fff;margin-bottom:12px}
+.loan-left p{font-size:14px;color:rgba(255,255,255,.65);line-height:1.7;margin-bottom:24px}
+.loan-btn{background:var(--orange);color:#fff;padding:12px 28px;border-radius:8px;font-size:14px;font-weight:700;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.loan-btn:hover{background:var(--orange-lt)}
+.loan-form{background:rgba(255,255,255,.06);border-radius:14px;padding:28px;border:1px solid rgba(255,255,255,.1)}
+.loan-form h3{color:#fff;font-size:16px;font-weight:700;margin-bottom:20px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-field label{display:block;font-size:12px;color:rgba(255,255,255,.5);margin-bottom:5px;font-weight:500}
+.form-field input,.form-field select{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:10px 12px;font-size:13px;color:#fff;font-family:'DM Sans',sans-serif;outline:none}
+.form-field input::placeholder{color:rgba(255,255,255,.3)}
+.form-submit{width:100%;background:var(--orange);color:#fff;border:none;padding:12px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:8px;transition:background .2s}
+.form-submit:hover{background:var(--orange-lt)}
+
+/* TESTIMONIALS */
+.testi{padding:64px 80px;background:var(--bg)}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.testi-card{background:var(--white);border-radius:12px;padding:24px;box-shadow:var(--card-shadow)}
+.testi-stars{color:var(--orange);font-size:14px;margin-bottom:12px}
+.testi-text{font-size:13px;color:var(--gray);line-height:1.7;margin-bottom:16px}
+.testi-author{display:flex;align-items:center;gap:10px}
+.testi-avatar{width:40px;height:40px;border-radius:50%;background:var(--orange-bg);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--orange)}
+.testi-name{font-weight:700;font-size:13px;color:var(--dark)}
+.testi-role{font-size:11px;color:var(--gray-lt)}
+
+/* CTA */
+.cta{padding:64px 80px;background:var(--white);text-align:center}
+.cta h2{font-family:'DM Serif Display',serif;font-size:36px;color:var(--dark);margin-bottom:12px}
+.cta p{font-size:15px;color:var(--gray);margin-bottom:32px}
+.cta-btns{display:flex;gap:16px;justify-content:center}
+.btn-orange{background:var(--orange);color:#fff;padding:14px 36px;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none;transition:background .2s}
+.btn-orange:hover{background:var(--orange-lt)}
+.btn-ghost{border:2px solid var(--border);color:var(--dark);padding:14px 36px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;transition:all .2s}
+.btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
+
+/* FOOTER */
+footer{background:#1E1E2E;color:rgba(255,255,255,.65);padding:56px 80px 28px}
+.footer-top{display:grid;grid-template-columns:2.5fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px}
+.f-brand .logo{color:#fff}
+.f-brand p{font-size:13px;margin-top:12px;line-height:1.7;max-width:260px}
+.f-col h4{color:#fff;font-size:13px;font-weight:700;margin-bottom:16px;letter-spacing:.3px;text-transform:uppercase}
+.f-col ul{list-style:none}
+.f-col li{margin-bottom:10px}
+.f-col a{color:rgba(255,255,255,.55);text-decoration:none;font-size:13px;transition:color .2s}
+.f-col a:hover{color:var(--orange)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:24px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+
+/* WHATSAPP */
+.wa-fab{position:fixed;bottom:28px;right:28px;z-index:999;background:#25D366;color:#fff;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none;box-shadow:0 4px 20px rgba(37,211,102,.4);transition:transform .2s}
+.wa-fab:hover{transform:scale(1.1)}
+
+@media(max-width:1024px){
+  nav,section,.categories,.listings,.help,.estates,.neighborhoods,.loan-banner,.testi,.cta,footer{padding-left:24px;padding-right:24px}
+  .cards-grid,.estates-grid,.testi-grid{grid-template-columns:1fr 1fr}
+  .neigh-grid{grid-template-columns:1fr 1fr}
+  .help-inner,.loan-banner,.footer-top{grid-template-columns:1fr}
+  .help-cards{grid-template-columns:1fr 1fr 1fr}
+}
+@media(max-width:640px){
+  nav ul{display:none}
+  .cards-grid,.estates-grid,.testi-grid{grid-template-columns:1fr}
+  .hero h1{font-size:32px}
+  .search-bar{flex-wrap:wrap;padding:10px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">234<span>estate</span></div>
+  <ul>
+    <li><a href="#">Home ▾</a></li>
+    <li><a href="#">Properties ▾</a></li>
+    <li><a href="#">Estates ▾</a></li>
+    <li><a href="#">Blog ▾</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <span class="nav-phone">📞 0800-234-1111</span>
+    <div class="nav-icon">👤</div>
+    <a href="#" class="nav-cta">Add Property</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1>Search Modern Homes</h1>
+    <p>Thousands of verified Nigerian properties buy, rent, or invest with confidence.</p>
+    <div class="search-bar">
+      <select class="s-select">
+        <option>For Rent</option>
+        <option>For Sale</option>
+        <option>Land</option>
+        <option>Shortlet</option>
+      </select>
+      <input class="s-input" type="text" placeholder="State, LGA, estate or agent name…"/>
+      <button class="s-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Search
+      </button>
+    </div>
+    <div class="hero-tags">
+      <span class="hero-tag">🏢 mansion</span>
+      <span class="hero-tag">🏠 Townhouse</span>
+      <span class="hero-tag">🌳 Land / Plot</span>
+      <span class="hero-tag">🛏 Apartments</span>
+      <span class="hero-tag">🏨 Shortlet</span>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="categories">
+  <p class="section-label">Thousands of Nigerian home enthusiasts just like you have found their dream home</p>
+  <h2 class="section-title">Own your Dream Home</h2>
+  <p class="section-sub"></p>
+  <div class="cat-row">
+
+    <div class="cat-item active">
+      <div class="cat-icon-wrap">
+        <img src="https://i.ibb.co/KzK3xK0Z/1072560467523903403.jpg" alt="Penthouse" class="cat-icon-img">
+      </div>
+      <div class="cat-name">Explore Properties</div>
+      <div class="cat-count">1 Property</div>
+    </div>
+
+    
+
+    <div class="cat-item">
+      <div class="cat-icon-wrap">
+        <img src="https://i.ibb.co/LdfhMmtH/765400899168703328.jpg" alt="Villa" class="cat-icon-img">
+      </div>
+      <div class="cat-name">Own Your dream Home</div>
+      <div class="cat-count">4 Properties</div>
+    </div>
+
+    <div class="cat-item">
+      <div class="cat-icon-wrap">
+        <img src="https://i.ibb.co/Pz6YKWFM/Property-free-icons-designed-by-Dewi-Sari.jpg" alt="Apartments" class="cat-icon-img">
+      </div>
+      <div class="cat-name">Rent Apartments</div>
+      <div class="cat-count">3 Properties</div>
+    </div>
+
+    <div class="cat-item">
+      <div class="cat-icon-wrap">
+        <img src="https://i.ibb.co/KpNGHTsk/rachelmatthews7-flat-for-sale-2140202-1920.png" alt="BQ / Self Contain" class="cat-icon-img">
+      </div>
+      <div class="cat-name">Book Inspection</div>
+      <div class="cat-count">5 Properties</div>
+    </div>
+
+    <div class="cat-item">
+      <div class="cat-icon-wrap">
+        <img src="https://i.ibb.co/DD0pBS7D/Vector-icon-of-a-map-with-pin-Geo-locate-symbol.jpg" alt="Land / Plot" class="cat-icon-img">
+      </div>
+      <div class="cat-name">Claim your Plot</div>
+      <div class="cat-count">1 Property</div>
+    </div>
+    <div class="cat-item">
+      <div class="cat-icon-wrap">
+        <img src="https://i.ibb.co/Jwb61Jvw/814307176353233233.jpg" alt="Townhouse" class="cat-icon-img">
+      </div>
+      <div class="cat-name">Become A Partner</div>
+      <div class="cat-count">3 Properties</div>
+    </div>
+  </div>
+</section>
+
+<!-- LISTINGS -->
+<section class="listings">
+  <div class="section-header-row">
+    <div>
+      <h2>Today's Luxury Listings</h2>
+      <p>Thousands of luxury home enthusiasts just like you visit our website.</p>
+    </div>
+    <a href="#" class="view-all">View All →</a>
+  </div>
+  <div class="filter-row" id="filterRow">
+    <button class="f-btn active" data-city="all">All</button>
+    <button class="f-btn" data-city="Lagos">Lagos</button>
+    <button class="f-btn" data-city="Abuja">Abuja</button>
+    <button class="f-btn" data-city="Port Harcourt">Port Harcourt</button>
+    <button class="f-btn" data-city="Ibadan">Ibadan</button>
+  </div>
+  <div class="cards-grid" id="listingsGrid">
+    <div class="cards-loading">Loading properties…</div>
+  </div>
+</section>
+
+<!-- HOW WE HELP -->
+<section class="help">
+  <div class="help-inner">
+    <div class="help-left">
+      <h2>Discover How We Can Help</h2>
+      <p>Whether you're buying, renting, or selling  NaijaNest guides you every step of the way with verified listings, trusted agents, and secure payments via Paystack.</p>
+      <div class="help-tabs">
+        <button class="help-tab active">Buying</button>
+        <button class="help-tab">Renting</button>
+        <button class="help-tab">Selling</button>
+      </div>
+      <div class="help-cards">
+        <div class="help-card">
+          <div class="help-card-icon">🔍</div>
+          <h4>Find out how much you can afford</h4>
+          <p>We'll help you estimate your budget range in Naira.</p>
+        </div>
+        <div class="help-card">
+          <div class="help-card-icon">💳</div>
+          <h4>Understand your monthly costs</h4>
+          <p>Service charge, agency fees, caution deposit explained.</p>
+        </div>
+        <div class="help-card">
+          <div class="help-card-icon">🏠</div>
+          <h4>Get help with your down payment</h4>
+          <p>In fermentum ultrices nisi at blandit.</p>
+        </div>
+      </div>
+    </div>
+    <div class="help-img">
+      <img src="https://i.ibb.co/PsBFrrXL/Chat-GPT-Image-Jun-16-2026-09-44-52-PM.png" alt="Interior"/>
+    </div>
+  </div>
+</section>
+
+<!-- ESTATES -->
+<section class="estates">
+  <div class="section-header-row">
+    <div>
+      <h2 style="font-family:'DM Serif Display',serif;font-size:30px;color:var(--dark)">Featured Estate Developments</h2>
+      <p style="font-size:13px;color:var(--gray-lt);margin-top:4px">Named gated communities with verified developers across Nigeria.</p>
+    </div>
+    <a href="#" class="view-all">View All →</a>
+  </div>
+  <div class="estates-grid">
+    <div class="estate-card">
+      <div class="estate-img">
+        <img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=600&q=80" alt="Estate"/>
+        <div class="estate-status s-ready">Ready to Move In</div>
+      </div>
+      <div class="estate-body">
+        <div class="estate-name">Royal Palms Estate</div>
+        <div class="estate-dev">Greenfield Homes · Lekki, Lagos</div>
+        <div class="amenity-list">
+          <span class="am">⚡ 24hr Power</span><span class="am">🛡 Security</span><span class="am">💧 Borehole</span><span class="am">🏊 Pool</span><span class="am">🛣 Tarred Roads</span>
+        </div>
+        <div class="estate-foot">
+          <span class="estate-units">42 units available</span>
+          <span class="estate-price">From ₦55M</span>
+        </div>
+      </div>
+    </div>
+    <div class="estate-card">
+      <div class="estate-img">
+        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80" alt="Estate"/>
+        <div class="estate-status s-offplan">Off-Plan</div>
+      </div>
+      <div class="estate-body">
+        <div class="estate-name">Prestige Court</div>
+        <div class="estate-dev">BlueSky Realty · Katampe, Abuja</div>
+        <div class="amenity-list">
+          <span class="am">🏋 Gym</span><span class="am">🛡 CCTV</span><span class="am">🌳 Green Spaces</span><span class="am">🚗 Parking</span>
+        </div>
+        <div class="estate-foot">
+          <span class="estate-units">available size/prices </span>
+          <span class="estate-price">200SQM  ₦600K</span>
+          <span class="estate-price">400SQM  ₦1.1M</span>
+          <span class="estate-price">ACRE   ₦9.1M</span>
+          <span class="estate-price">HEACTRE   ₦32.1M</span>
+        </div>
+      </div>
+    </div>
+    <div class="estate-card">
+      <div class="estate-img">
+        <img src="https://images.unsplash.com/photo-1571055107559-3e67626fa8be?w=600&q=80" alt="Estate"/>
+        <div class="estate-status s-selling">Selling Fast</div>
+      </div>
+      <div class="estate-body">
+        <div class="estate-name">Green Ville Residences</div>
+        <div class="estate-dev">Apex Properties · Asaba, Delta</div>
+        <div class="amenity-list">
+          <span class="am">☀️ Solar</span><span class="am">💧 Running Water</span><span class="am">🛡 Gatehouse</span><span class="am">📶 Fibre</span>
+        </div>
+        <div class="estate-foot">
+          <span class="estate-units">available size/prices</span>
+          <span class="estate-price">200SQM  ₦600K</span>
+          <span class="estate-price">400SQM  ₦1.1M</span>
+          <span class="estate-price">ACRE   ₦9.1M</span>
+          <span class="estate-price">HEACTRE   ₦32.1M</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEIGHBORHOODS -->
+<section class="neighborhoods">
+  <div class="section-header-row">
+    <div>
+      <h2 style="font-family:'DM Serif Display',serif;font-size:30px;color:var(--dark)">Explore the Neighborhoods</h2>
+      <p style="font-size:13px;color:var(--gray-lt);margin-top:4px">Browse properties by Nigeria's top locations.</p>
+    </div>
+    <a href="#" class="view-all">View All →</a>
+  </div>
+  <div class="neigh-grid">
+    <div class="neigh-card">
+      <img src="https://images.unsplash.com/photo-1567360425618-1594206637d2?w=400&q=80" alt="Lekki"/>
+      <div class="neigh-overlay"><div class="neigh-name">Lekki, Lagos</div><div class="neigh-count">1,240 properties</div></div>
+    </div>
+    <div class="neigh-card">
+      <img src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=400&q=80" alt="Abuja"/>
+      <div class="neigh-overlay"><div class="neigh-name">Maitama, Abuja</div><div class="neigh-count">830 properties</div></div>
+    </div>
+    <div class="neigh-card">
+      <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400&q=80" alt="PH"/>
+      <div class="neigh-overlay"><div class="neigh-name">GRA, Port Harcourt</div><div class="neigh-count">460 properties</div></div>
+    </div>
+    <div class="neigh-card">
+      <img src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=400&q=80" alt="Ibadan"/>
+      <div class="neigh-overlay"><div class="neigh-name">Bodija, Ibadan</div><div class="neigh-count">310 properties</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOAN BANNER -->
+<section class="loan-banner">
+  <div class="loan-left">
+    <h2>Do You Need a Home Loan? Get Pre-approved</h2>
+    <p>We've partnered with leading Nigerian banks and mortgage institutions to help you get financing. Check your eligibility in minutes.</p>
+    <button class="loan-btn">Learn More</button>
+  </div>
+  <div class="loan-form">
+    <h3>Quick Affordability Check</h3>
+    <div class="form-row">
+      <div class="form-field"><label>Monthly Income (₦)</label><input type="text" placeholder="e.g. 500,000"/></div>
+      <div class="form-field"><label>Loan Amount (₦)</label><input type="text" placeholder="e.g. 20,000,000"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-field"><label>Loan Tenure</label><select><option>5 Years</option><option>10 Years</option><option>15 Years</option><option>20 Years</option></select></div>
+      <div class="form-field"><label>Interest Rate</label><input type="text" placeholder="e.g. 18%"/></div>
+    </div>
+    <button class="form-submit">Calculate Monthly Payment</button>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testi">
+  <div class="section-header-row">
+    <div>
+      <h2 style="font-family:'DM Serif Display',serif;font-size:30px;color:var(--dark)">Insight & Opinion</h2>
+      <p style="font-size:13px;color:var(--gray-lt);margin-top:4px">What our clients say about NaijaNest.</p>
+    </div>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Found my Lekki apartment in 3 days. The C of O verification feature gave me confidence that most platforms don't offer. Will definitely use again."</p>
+      <div class="testi-author"><div class="testi-avatar">A</div><div><div class="testi-name">Adaeze Okonkwo</div><div class="testi-role">Tenant · Lagos</div></div></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Listed my Abuja duplex and got serious inquiries within 48 hours. The Paystack escrow feature made the transaction smooth and safe."</p>
+      <div class="testi-author"><div class="testi-avatar">K</div><div><div class="testi-name">Kunle Adeyemi</div><div class="testi-role">Property Owner · Abuja</div></div></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★☆</div>
+      <p class="testi-text">"The neighborhood guides helped me understand Ibeju-Lekki before investing. Bought 2 plots with full documentation. Excellent platform."</p>
+      <div class="testi-author"><div class="testi-avatar">C</div><div><div class="testi-name">Chidi Eze</div><div class="testi-role">Land Buyer · PH</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <h2>Are You Selling or Renting Your Property?</h2>
+  <p>Thousands of verified buyers and tenants are searching right now. List your property in minutes.</p>
+  <div class="cta-btns">
+    <a href="#" class="btn-orange">List a Property</a>
+    <a href="#" class="btn-ghost">Browse Properties</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="f-brand">
+      <div class="logo" style="color:#fff;font-family:'DM Serif Display',serif;font-size:22px">234<span style="color:var(--orange)">Estate</span></div>
+      <p>Nigeria's most trusted real estate platform. Find, buy, rent, and invest in verified properties across all 36 states.</p>
+
+      
+      
+      <p><h4>Headquarter</h4> Plot 12, No 7B Unity Boulevard, Off Central Business District, Maitama, Abuja, FCT Nigeria.</p>
+      <p>Tel: +234 906 201 99913</p>
+
+      
+      <p><h4>Lagos Office</h4>Suite 4, Block 9 Marina Court, Off Broad Street, Lagos Island, Lagos Nigeria</p>
+      <p>Tel: +234 906 201 99919</p>
+      
+    </div>
+    <div class="f-col">
+      <h4>Properties</h4>
+      <ul>
+        <li><a href="#">Apartments for Rent</a></li>
+        <li><a href="#">Houses for Sale</a></li>
+        <li><a href="#">Land & Plots</a></li>
+        <li><a href="#">Shortlet Apartments</a></li>
+        <li><a href="#">Commercial Spaces</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>Locations</h4>
+      <ul>
+        <li><a href="#">Lagos</a></li>
+        <li><a href="#">Abuja (FCT)</a></li>
+        <li><a href="#">Port Harcourt</a></li>
+        <li><a href="#">Ibadan</a></li>
+        <li><a href="#">Enugu</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Agent Directory</a></li>
+        <li><a href="#">Blog & News</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">LASRERA Info</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 NaijaNest. All rights reserved.</span>
+    <span>Privacy Policy · Terms of Use · LASRERA Registered</span>
+  </div>
+</footer>
+
+<a href="https://wa.me/2340000000000" class="wa-fab">💬</a>
+
+<script src="supabase-config.js"></script>
+<script>
+document.querySelectorAll('.cat-item').forEach(c=>{c.addEventListener('click',()=>{document.querySelectorAll('.cat-item').forEach(x=>x.classList.remove('active'));c.classList.add('active')})});
+document.querySelectorAll('.help-tab').forEach(t=>{t.addEventListener('click',()=>{document.querySelectorAll('.help-tab').forEach(x=>x.classList.remove('active'));t.classList.add('active')})});
+
+// ============================================
+// LIVE LISTINGS — fetched from Supabase
+// ============================================
+let allProperties = [];
+
+const tagClassMap = { rent: 'tag-rent', sale: 'tag-sale', land: 'tag-land', shortlet: 'tag-shortlet' };
+const tagLabelMap = { rent: 'For Rent', sale: 'For Sale', land: 'Land', shortlet: 'Shortlet' };
+
+function formatNaira(amount){
+  return '₦' + Number(amount).toLocaleString('en-NG');
+}
+
+function renderPropertyCard(p){
+  const tagClass = tagClassMap[p.listing_type] || 'tag-rent';
+  const tagLabel = tagLabelMap[p.listing_type] || p.listing_type;
+  const verifiedLabel = p.verified ? `<span class="verified">✔ ${p.verification_label || 'Verified'}</span>` : '';
+  const featuredTag = p.featured ? `<span class="tag tag-featured">Featured</span>` : '';
+
+  return `
+    <div class="prop-card">
+      <div class="card-img">
+        <img src="${p.cover_image || ''}" alt="${p.title}"/>
+        ${featuredTag}
+        <span class="tag ${tagClass}" style="top:12px;right:12px;left:unset">${tagLabel}</span>
+        ${verifiedLabel}
+      </div>
+      <div class="card-body">
+        <div class="prop-name">${p.title}</div>
+        <div class="prop-addr">📍 ${p.address}, ${p.city}</div>
+        <div class="prop-meta">
+          <span class="meta-item">🛏 ${p.bedrooms} Beds</span>
+          <span class="meta-item">🚿 ${p.bathrooms} Baths</span>
+          <span class="meta-item">📐 ${Number(p.sqft).toLocaleString()} Sqft</span>
+        </div>
+        <div class="card-foot">
+          <div><div class="prop-price">${formatNaira(p.price)}</div><div class="price-per">${p.price_label || ''}</div></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="compare-btn">⇄ Compare</span>
+            <a href="property-details.html?id=${p.id}" class="detail-btn">Details</a>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderListings(properties){
+  const grid = document.getElementById('listingsGrid');
+  if(!properties.length){
+    grid.innerHTML = `<div class="cards-empty">No properties found for this filter yet.</div>`;
+    return;
+  }
+  grid.innerHTML = properties.map(renderPropertyCard).join('');
+}
+
+async function loadListings(){
+  const grid = document.getElementById('listingsGrid');
+  grid.innerHTML = `<div class="cards-loading">Loading properties…</div>`;
+
+  const { data, error } = await supabaseClient
+    .from('properties')
+    .select('*')
+    .eq('is_active', true)
+    .order('created_at', { ascending: false })
+    .limit(12);
+
+  if(error){
+    console.error('Error loading properties:', error);
+    grid.innerHTML = `<div class="cards-empty">Couldn't load properties right now. Please refresh.</div>`;
+    return;
+  }
+
+  allProperties = data;
+  renderListings(allProperties);
+}
+
+// Filter row click handling (city filter against live data)
+document.getElementById('filterRow').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.f-btn');
+  if(!btn) return;
+  document.querySelectorAll('.f-btn').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+
+  const city = btn.dataset.city;
+  if(city === 'all'){
+    renderListings(allProperties);
+  } else {
+    renderListings(allProperties.filter(p => p.city === city));
+  }
+});
+
+loadListings();
+</script>
+</body>
+</html>
